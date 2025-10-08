@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ride-Hailing App — Behavioral Patterns</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    padding: 20px;
+  }
+
+  header h1 {
+    font-size: 2em;
+    font-weight: 600;
+    margin: 0;
+    color: #00d4ff;
+    text-shadow: 0px 2px 6px rgba(0,0,0,0.4);
+  }
+
+  header p {
+    font-size: 1em;
+    color: #ccc;
+    margin-top: 6px;
+  }
+
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 20px;
+  }
+
+  .card {
+    background: #fff;
+    color: #333;
+    border-radius: 18px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.3);
+    width: 320px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+  }
+
+  .card h2 {
+    color: #203a43;
+    font-size: 1.3em;
+  }
+
+  select, button {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 0.9em;
+  }
+
+  button {
+    background: linear-gradient(90deg, #00d4ff, #0088cc);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: linear-gradient(90deg, #0099ff, #005f9e);
+  }
+
+  pre {
+    background: #f5f5f5;
+    color: #222;
+    text-align: left;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.85em;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #ccc;
+    font-size: 0.9em;
+  }
+
+  .emoji {
+    font-size: 1.4em;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🚖 Ride-Hailing App — Behavioral Patterns</h1>
+  <p>Demonstrating <strong>Observer</strong>, <strong>Strategy</strong>, and <strong>Command</strong> Patterns using OOP Concepts</p>
+</header>
+
+<div class="container">
+  <!-- Observer Pattern -->
+  <div class="card">
+    <h2>👥 Observer Pattern</h2>
+    <p><strong>Driver accepts/cancels</strong> → all riders get notified</p>
+    <button onclick="simulateDriverAccept()">✅ Driver Accepts Ride</button>
+    <button onclick="simulateDriverCancel()">❌ Driver Cancels Ride</button>
+    <pre id="observerLog">No notifications yet...</pre>
+  </div>
+
+  <!-- Strategy Pattern -->
+  <div class="card">
+    <h2>💰 Strategy Pattern</h2>
+    <p>Choose your <strong>Fare Calculation</strong> type:</p>
+    <select id="fareSelect">
+      <option value="normal">Normal Fare</option>
+      <option value="surge">Surge Fare</option>
+      <option value="discount">Discount Fare</option>
+    </select>
+    <button onclick="calculateFare()">🚗 Calculate Fare</button>
+    <pre id="strategyLog">Select strategy and calculate fare.</pre>
+  </div>
+
+  <!-- Command Pattern -->
+  <div class="card">
+    <h2>🧩 Command Pattern</h2>
+    <p>Perform <strong>ride actions</strong> through commands:</p>
+    <button onclick="executeCommand('book')">📅 Book Ride</button>
+    <button onclick="executeCommand('cancel')">🚫 Cancel Ride</button>
+    <button onclick="executeCommand('rate')">⭐ Rate Ride</button>
+    <pre id="commandLog">No commands executed yet...</pre>
+  </div>
+</div>
+
+<footer>
+  Created by <strong>Your Name</strong> — Behavioral Design Patterns Project 🌐
+</footer>
+
+<script>
+// ======================
+// 1️⃣ OBSERVER PATTERN
+// ======================
+class RideRequest {
+  constructor() {
+    this.observers = [];
+  }
+  attach(observer) { this.observers.push(observer); }
+  notify(status) { this.observers.forEach(o => o.update(status)); }
+}
+
+class Rider {
+  constructor(name) { this.name = name; }
+  update(status) {
+    const log = document.getElementById("observerLog");
+    log.textContent += \n👤 ${this.name} notified: Ride ${status};
+  }
+}
+
+const ride = new RideRequest();
+ride.attach(new Rider("Alice"));
+ride.attach(new Rider("Bob"));
+
+function simulateDriverAccept() {
+  ride.notify("✅ ACCEPTED by driver");
+}
+function simulateDriverCancel() {
+  ride.notify("❌ CANCELLED by driver");
+}
+
+// ======================
+// 2️⃣ STRATEGY PATTERN
+// ======================
+class FareStrategy {
+  calculate(distance) { throw new Error("Method not implemented"); }
+}
+class NormalFare extends FareStrategy {
+  calculate(distance) { return distance * 10; }
+}
+class SurgeFare extends FareStrategy {
+  calculate(distance) { return distance * 15; }
+}
+class DiscountFare extends FareStrategy {
+  calculate(distance) { return distance * 7; }
+}
+
+class FareContext {
+  setStrategy(strategy) { this.strategy = strategy; }
+  execute(distance) { return this.strategy.calculate(distance); }
+}
+
+const fareContext = new FareContext();
+
+function calculateFare() {
+  const type = document.getElementById("fareSelect").value;
+  const distance = 12; // km
+  let strategy;
+
+  switch(type) {
+    case "normal": strategy = new NormalFare(); break;
+    case "surge": strategy = new SurgeFare(); break;
+    case "discount": strategy = new DiscountFare(); break;
+  }
+
+  fareContext.setStrategy(strategy);
+  const fare = fareContext.execute(distance);
+  document.getElementById("strategyLog").textContent =
+    Fare Type: ${type.toUpperCase()}\nDistance: ${distance} km\nTotal Fare: ₹${fare};
+}
+
+// ======================
+// 3️⃣ COMMAND PATTERN
+// ======================
+class Command { execute() {} }
+
+class RideService {
+  bookRide() { return "📅 Ride booked successfully!"; }
+  cancelRide() { return "🚫 Ride cancelled."; }
+  rateRide() { return "⭐ Ride rated 5 stars."; }
+}
+
+class BookRideCommand extends Command {
+  constructor(receiver) { super(); this.receiver = receiver; }
+  execute() { return this.receiver.bookRide(); }
+}
+class CancelRideCommand extends Command {
+  constructor(receiver) { super(); this.receiver = receiver; }
+  execute() { return this.receiver.cancelRide(); }
+}
+class RateRideCommand extends Command {
+  constructor(receiver) { super(); this.receiver = receiver; }
+  execute() { return this.receiver.rateRide(); }
+}
+
+class Invoker {
+  setCommand(command) { this.command = command; }
+  executeCommand() { return this.command.execute(); }
+}
+
+const invoker = new Invoker();
+const receiver = new RideService();
+
+function executeCommand(type) {
+  let command;
+  if (type === "book") command = new BookRideCommand(receiver);
+  if (type === "cancel") command = new CancelRideCommand(receiver);
+  if (type === "rate") command = new RateRideCommand(receiver);
+
+  invoker.setCommand(command);
+  const result = invoker.executeCommand();
+  document.getElementById("commandLog").textContent += \n${result};
+}
+</script>
+
+</body>
+</html>
